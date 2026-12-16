@@ -1,0 +1,7 @@
+{
+  "name": "daymark-todo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Daymark todo list with a local login and customer data backend",
+  "scripts": { "start": "node server.js" }
+}

@@ -9,6 +9,7 @@ const seedTasks = [
 let tasks = JSON.parse(localStorage.getItem('daymark-tasks') || 'null') || seedTasks;
 let currentFilter = 'all';
 const $ = (selector) => document.querySelector(selector);
+let authMode = 'login';
 
 function save() { localStorage.setItem('daymark-tasks', JSON.stringify(tasks)); }
 function visibleTasks() {
@@ -58,3 +59,15 @@ document.querySelectorAll('[data-filter]').forEach((button) => button.addEventLi
 $('#clear-completed').addEventListener('click', () => { tasks = tasks.filter((task) => !task.done); save(); render(); });
 const today = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric' }).format(new Date()); $('#date-label').textContent = today;
 render();
+
+async function request(url, options = {}) { const response = await fetch(url, { headers: { 'Content-Type': 'application/json', ...(options.headers || {}) }, ...options }); const result = await response.json(); if (!response.ok) throw new Error(result.error || 'Request failed'); return result; }
+function openAuth(mode = 'login') { authMode = mode; $('#auth-modal').hidden = false; $('#auth-title').textContent = mode === 'login' ? 'Log in to Daymark' : 'Create your Daymark account'; $('#auth-submit').textContent = mode === 'login' ? 'Log in' : 'Create account'; $('#auth-name').hidden = mode === 'login'; $('#auth-name').required = mode !== 'login'; $('#auth-switch').textContent = mode === 'login' ? 'Need an account? Register' : 'Already have an account? Log in'; $('#auth-error').textContent = ''; }
+function setLoggedIn(user) { $('#auth-button').textContent = user ? user.name.slice(0, 2).toUpperCase() : 'JD'; $('#customer-panel').hidden = !user; if (user) loadCustomers(); }
+async function loadCustomers() { try { const { customers } = await request('/api/customers'); $('#customer-list').innerHTML = customers.map((customer) => `<li><span><strong>${escapeHtml(customer.name)}</strong><small>${escapeHtml(customer.email)}${customer.phone ? ` · ${escapeHtml(customer.phone)}` : ''}</small></span><button data-customer-id="${customer.id}" aria-label="Delete customer">×</button></li>`).join('') || '<li class="no-customers">No customers saved yet.</li>'; } catch (error) { if (error.message.includes('logged')) setLoggedIn(null); } }
+$('#auth-button').addEventListener('click', async () => { const { user } = await request('/api/me'); if (user) { $('#customer-panel').hidden = !$('#customer-panel').hidden; loadCustomers(); } else openAuth(); });
+$('#modal-close').addEventListener('click', () => { $('#auth-modal').hidden = true; });
+$('#auth-switch').addEventListener('click', () => openAuth(authMode === 'login' ? 'register' : 'login'));
+$('#auth-form').addEventListener('submit', async (event) => { event.preventDefault(); const data = Object.fromEntries(new FormData(event.currentTarget)); try { const result = await request(`/api/${authMode}`, { method: 'POST', body: JSON.stringify(data) }); $('#auth-modal').hidden = true; event.currentTarget.reset(); setLoggedIn(result.user); } catch (error) { $('#auth-error').textContent = error.message; } });
+$('#customer-form').addEventListener('submit', async (event) => { event.preventDefault(); try { await request('/api/customers', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(event.currentTarget))) }); event.currentTarget.reset(); loadCustomers(); } catch (error) { alert(error.message); } });
+$('#customer-list').addEventListener('click', async (event) => { const button = event.target.closest('[data-customer-id]'); if (!button) return; await request(`/api/customers/${button.dataset.customerId}`, { method: 'DELETE' }); loadCustomers(); });
+request('/api/me').then(({ user }) => setLoggedIn(user)).catch(() => setLoggedIn(null));

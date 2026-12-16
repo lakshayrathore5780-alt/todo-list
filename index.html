@@ -33,7 +33,7 @@
             <p class="eyebrow" id="date-label">Monday, January 1</p>
             <h1>Good morning, <em>friend.</em></h1>
           </div>
-          <div class="avatar" aria-label="Profile">JD</div>
+          <button class="avatar" id="auth-button" aria-label="Open account">JD</button>
         </header>
 
         <section class="hero-card" aria-label="Daily progress">
@@ -43,6 +43,12 @@
             <p class="hero-copy" id="progress-copy">A clear list makes a clear mind.</p>
           </div>
           <div class="progress-ring" id="progress-ring"><span id="progress-total">0/0</span></div>
+        </section>
+
+        <section class="customer-panel" id="customer-panel" hidden>
+          <div class="section-heading"><div><h2>Customers</h2><span class="task-count">Your private customer records</span></div></div>
+          <form class="customer-form" id="customer-form"><input name="name" required placeholder="Customer name" aria-label="Customer name"><input name="email" type="email" required placeholder="Email" aria-label="Customer email"><input name="phone" placeholder="Phone (optional)" aria-label="Customer phone"><button type="submit">Save</button></form>
+          <ul class="customer-list" id="customer-list"></ul>
         </section>
 
         <div class="section-heading">
@@ -66,6 +72,7 @@
         <div class="empty-state" id="empty-state" hidden><span>✦</span><h3>Nothing here yet</h3><p>Add a task and make it happen.</p></div>
       </section>
     </main>
+    <div class="auth-modal" id="auth-modal" hidden><div class="auth-card"><button class="modal-close" id="modal-close" aria-label="Close">×</button><p class="eyebrow">Your account</p><h2 id="auth-title">Log in to Daymark</h2><form id="auth-form"><input name="name" id="auth-name" placeholder="Your name" autocomplete="name" hidden><input name="email" type="email" placeholder="Email" autocomplete="email" required><input name="password" type="password" placeholder="Password (8+ characters)" autocomplete="current-password" required><button type="submit" id="auth-submit">Log in</button></form><p class="auth-error" id="auth-error"></p><button class="auth-switch" id="auth-switch" type="button">Need an account? Register</button></div></div>
     <script src="app.js"></script>
   </body>
 </html>
