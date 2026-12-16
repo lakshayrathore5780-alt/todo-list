@@ -10,6 +10,7 @@ let tasks = JSON.parse(localStorage.getItem('daymark-tasks') || 'null') || seedT
 let currentFilter = 'all';
 const $ = (selector) => document.querySelector(selector);
 let authMode = 'login';
+if (localStorage.getItem('daymark-theme') === 'dark') document.documentElement.classList.add('dark');
 
 function save() { localStorage.setItem('daymark-tasks', JSON.stringify(tasks)); }
 function visibleTasks() {
@@ -70,6 +71,8 @@ $('#auth-switch').addEventListener('click', () => openAuth(authMode === 'login' 
 $('#auth-form').addEventListener('submit', async (event) => { event.preventDefault(); const data = Object.fromEntries(new FormData(event.currentTarget)); try { const result = await request(`/api/${authMode}`, { method: 'POST', body: JSON.stringify(data) }); $('#auth-modal').hidden = true; event.currentTarget.reset(); setLoggedIn(result.user); } catch (error) { $('#auth-error').textContent = error.message; } });
 $('#customer-form').addEventListener('submit', async (event) => { event.preventDefault(); try { await request('/api/customers', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(event.currentTarget))) }); event.currentTarget.reset(); loadCustomers(); } catch (error) { alert(error.message); } });
 $('#customer-list').addEventListener('click', async (event) => { const button = event.target.closest('[data-customer-id]'); if (!button) return; await request(`/api/customers/${button.dataset.customerId}`, { method: 'DELETE' }); loadCustomers(); });
-$('#navbar-account').addEventListener('click', () => $('#auth-button').click());
+$('#navbar-account').addEventListener('click', () => { window.location.href = 'login.html'; });
+$('#theme-toggle').addEventListener('click', () => { const dark = document.documentElement.classList.toggle('dark'); localStorage.setItem('daymark-theme', dark ? 'dark' : 'light'); $('#theme-toggle').textContent = dark ? '☀' : '☾'; });
+$('#theme-toggle').textContent = document.documentElement.classList.contains('dark') ? '☀' : '☾';
 document.querySelectorAll('[data-navbar-view]').forEach((button) => button.addEventListener('click', () => { document.querySelectorAll('[data-navbar-view]').forEach((item) => item.classList.toggle('active', item === button)); if (button.dataset.navbarView === 'customers') { $('#customer-panel').hidden = false; loadCustomers(); $('#customer-panel').scrollIntoView({ behavior: 'smooth', block: 'start' }); } else { $('#customer-panel').hidden = true; window.scrollTo({ top: 0, behavior: 'smooth' }); } }));
 request('/api/me').then(({ user }) => setLoggedIn(user)).catch(() => setLoggedIn(null));

@@ -1,0 +1,10 @@
+let mode = 'login';
+const $ = (selector) => document.querySelector(selector);
+if (localStorage.getItem('daymark-theme') === 'dark') document.documentElement.classList.add('dark');
+async function request(url, options = {}) { const response = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...options }); const result = await response.json(); if (!response.ok) throw new Error(result.error || 'Request failed'); return result; }
+function updateMode() { const register = mode === 'register'; $('#form-eyebrow').textContent = register ? 'Get started' : 'Welcome back'; $('#form-title').textContent = register ? 'Create your account' : 'Sign in to Daymark'; $('#form-subtitle').textContent = register ? 'Start organizing your day in a few seconds.' : 'Access your tasks and customer records.'; $('#name-field').hidden = !register; $('#name-field input').required = register; $('#login-submit').innerHTML = register ? 'Create account <span>→</span>' : 'Sign in <span>→</span>'; $('#switch-prompt').textContent = register ? 'Already have an account?' : 'New to Daymark?'; $('#mode-switch').textContent = register ? 'Sign in' : 'Create an account'; $('#login-error').textContent = ''; }
+$('#mode-switch').addEventListener('click', () => { mode = mode === 'login' ? 'register' : 'login'; updateMode(); });
+$('#login-page-form').addEventListener('submit', async (event) => { event.preventDefault(); const button = $('#login-submit'); button.disabled = true; $('#login-error').textContent = ''; try { await request(`/api/${mode}`, { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(event.currentTarget))) }); window.location.href = 'index.html'; } catch (error) { $('#login-error').textContent = error.message; } finally { button.disabled = false; } });
+updateMode();
+$('#theme-toggle').textContent = document.documentElement.classList.contains('dark') ? '☀' : '☾';
+$('#theme-toggle').addEventListener('click', () => { const dark = document.documentElement.classList.toggle('dark'); localStorage.setItem('daymark-theme', dark ? 'dark' : 'light'); $('#theme-toggle').textContent = dark ? '☀' : '☾'; });

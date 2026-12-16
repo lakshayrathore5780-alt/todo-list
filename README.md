@@ -36,6 +36,9 @@ Then open `http://localhost:8000`.
 | [index.html](./index.html) | Application markup and layout |
 | [styles.css](./styles.css) | Visual styling and responsive behavior |
 | [app.js](./app.js) | Task state, filtering, rendering, and persistence |
+| [login.html](./login.html) | Dedicated customer login and registration page |
+| [login.js](./login.js) | Login page form behavior and API integration |
+| [server.js](./server.js) | Local authentication and customer data API |
 
 ## Data storage
 
