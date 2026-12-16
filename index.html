@@ -58,10 +58,11 @@
 
         <div class="filters" role="tablist" aria-label="Filter tasks">
           <button class="filter active" data-filter="all" role="tab">All</button>
-          <button class="filter" data-filter="active" role="tab">In progress</button>
+          <button class="filter" data-filter="active" role="tab">Incomplete</button>
           <button class="filter" data-filter="completed" role="tab">Done</button>
         </div>
         <ul class="task-list" id="task-list" aria-live="polite"></ul>
+        <div class="completion-celebration" id="completion-celebration" aria-live="polite" aria-atomic="true"><span class="celebration-icon">👍</span><span class="celebration-message">Nice work!</span></div>
         <div class="empty-state" id="empty-state" hidden><span>✦</span><h3>Nothing here yet</h3><p>Add a task and make it happen.</p></div>
       </section>
     </main>
